@@ -1,0 +1,273 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Secret Gift</title>
+
+<style>
+*{
+    margin:0;
+    padding:0;
+    box-sizing:border-box;
+}
+
+body{
+    font-family:"Courier New", monospace;
+    overflow:hidden;
+    background:#c9a57a;
+}
+
+/* Vintage cardboard background */
+.screen{
+    position:absolute;
+    inset:0;
+    display:flex;
+    justify-content:center;
+    align-items:center;
+    flex-direction:column;
+
+    background:
+    radial-gradient(circle at top left,
+    rgba(255,255,255,.15),
+    transparent 40%),
+
+    linear-gradient(
+    135deg,
+    #d2b48c,
+    #c89f73,
+    #b88a5a
+    );
+}
+
+.card{
+    background:rgba(255,255,255,.08);
+    backdrop-filter:blur(3px);
+    border:3px dashed rgba(90,60,30,.4);
+    padding:40px;
+    border-radius:20px;
+    text-align:center;
+    width:min(90%,450px);
+    box-shadow:0 0 25px rgba(0,0,0,.15);
+}
+
+.lock{
+    font-size:80px;
+    margin-bottom:10px;
+    transition:.3s;
+}
+
+h1{
+    color:#4d2f16;
+    margin-bottom:20px;
+}
+
+input{
+    width:220px;
+    padding:12px;
+    font-size:22px;
+    text-align:center;
+    border:none;
+    border-radius:10px;
+    background:#f5e4c8;
+    margin-bottom:15px;
+    outline:none;
+}
+
+button{
+    padding:12px 24px;
+    font-size:18px;
+    border:none;
+    border-radius:10px;
+    cursor:pointer;
+    background:#7d5430;
+    color:white;
+}
+
+button:hover{
+    opacity:.9;
+}
+
+#error{
+    margin-top:15px;
+    min-height:30px;
+    color:#7b0000;
+    font-weight:bold;
+}
+
+#messageScreen{
+    opacity:0;
+    pointer-events:none;
+    transition:1s;
+}
+
+.message{
+    max-width:800px;
+    text-align:center;
+    color:#3f2412;
+    font-size:28px;
+    line-height:1.8;
+    padding:30px;
+    white-space:pre-line;
+}
+
+.cursor{
+    border-right:3px solid #3f2412;
+    animation:blink .7s infinite;
+}
+
+@keyframes blink{
+    50%{border-color:transparent;}
+}
+
+.shake{
+    animation:shake .25s;
+}
+
+@keyframes shake{
+0%{transform:translateX(0)}
+25%{transform:translateX(-5px)}
+50%{transform:translateX(5px)}
+75%{transform:translateX(-5px)}
+100%{transform:translateX(0)}
+}
+</style>
+</head>
+<body>
+
+<div class="screen" id="lockScreen">
+
+    <div class="card">
+
+        <div class="lock" id="lock">🔒</div>
+
+        <h1>SECRET GIFT</h1>
+
+        <input
+        id="pin"
+        maxlength="6"
+        type="password"
+        placeholder="Enter PIN">
+
+        <br>
+
+        <button onclick="checkPin()">
+            Unlock
+        </button>
+
+        <div id="error"></div>
+
+    </div>
+
+</div>
+
+<div class="screen" id="messageScreen">
+
+    <div class="message">
+        <span id="text"></span>
+    </div>
+
+</div>
+
+<script>
+
+const CORRECT_PIN = "270509";
+let attempts = 0;
+
+const hints = [
+"Wrong PIN 😑",
+"Still wrong...",
+"Hint: It's my favourite day.",
+"You really don't know me, huh? 😭",
+"I hate you.",
+"Pattern: day / month / year",
+"BRO 😭"
+];
+
+function checkPin(){
+
+    const pin = document.getElementById("pin").value;
+
+    if(pin === CORRECT_PIN){
+
+        document.getElementById("lockScreen").style.opacity="0";
+        document.getElementById("lockScreen").style.pointerEvents="none";
+
+        document.getElementById("messageScreen").style.opacity="1";
+        document.getElementById("messageScreen").style.pointerEvents="all";
+
+        revealMessage();
+
+        return;
+    }
+
+    attempts++;
+
+    const lock = document.getElementById("lock");
+
+    lock.classList.remove("shake");
+    void lock.offsetWidth;
+    lock.classList.add("shake");
+
+    if(attempts <= hints.length){
+        document.getElementById("error").textContent =
+        hints[attempts-1];
+    }else{
+        document.getElementById("error").textContent =
+        "HOW ARE YOU STILL NOT GETTING IT 😭";
+    }
+}
+
+function revealMessage(){
+
+const msg =
+`I hate you so much.
+
+You say you know me well...
+
+but you didn't even know the PIN.
+
+ it was so easy gurl 
+
+and somehow you still struggled. 😭
+
+Unbelievable.
+
+I still love you. ❤️
+
+Mwah. 😘
+`
+  ;
+
+let i = 0;
+const target = document.getElementById("text");
+
+const timer = setInterval(()=>{
+
+target.innerHTML =
+msg.substring(0,i) +
+'<span class="cursor"></span>';
+
+i++;
+
+if(i > msg.length){
+
+clearInterval(timer);
+target.textContent = msg;
+
+}
+
+},35);
+
+}
+
+// ENTER KEY SUPPORT
+document.getElementById("pin")
+.addEventListener("keydown",e=>{
+if(e.key==="Enter") checkPin();
+});
+
+</script>
+
+</body>
+</html>
