@@ -152,7 +152,7 @@ button:disabled{
     <div id="question"></div>
 
     <label>Your Answer:</label>
-    <input id="answer" type="text">
+    <input id="answer" type="text" autocomplete="off">
 
     <button id="btn" onclick="submitAnswer()">Next</button>
 
@@ -165,31 +165,37 @@ button:disabled{
 
 </div>
 
-<!-- FIREBASE -->
+<!-- FIREBASE INTEGRATION -->
 <script type="module">
 import { initializeApp } from "https://www.gstatic.com/firebasejs/10.12.0/firebase-app.js";
 import { getFirestore, addDoc, collection } from "https://www.gstatic.com/firebasejs/10.12.0/firebase-firestore.js";
 
+// Your actual keys applied here
 const firebaseConfig = {
-  apiKey: "YOUR_API_KEY",
-  authDomain: "YOUR_PROJECT.firebaseapp.com",
-  projectId: "YOUR_PROJECT_ID",
-  storageBucket: "YOUR_PROJECT.appspot.com",
-  messagingSenderId: "XXXX",
-  appId: "XXXX"
+  apiKey: "AIzaSyBIZapJmgp3z05rdZVywULw1juPPjudv4g",
+  authDomain: "hateu-3e4f3.firebaseapp.com",
+  projectId: "hateu-3e4f3",
+  storageBucket: "hateu-3e4f3.firebasestorage.app",
+  messagingSenderId: "121345202946",
+  appId: "1:121345202946:web:93c8c8e1b1322cc9a4c01b",
+  measurementId: "G-2Y0RZN57XQ"
 };
 
 const app = initializeApp(firebaseConfig);
 const db = getFirestore(app);
 
+// Making the save function available to the rest of your code
 window.saveToDB = async function(data){
-    await addDoc(collection(db, "answers"), data);
+    try {
+        await addDoc(collection(db, "quiz_answers"), data);
+    } catch (e) {
+        console.error("Firebase Error: ", e);
+    }
 };
 </script>
 
 <script>
-
-/* leaves */
+/* leaf animation */
 function leaf(){
     const l=document.createElement("div");
     l.className="leaf";
@@ -201,7 +207,7 @@ function leaf(){
 }
 setInterval(leaf,300);
 
-/* quiz */
+/* quiz logic */
 const questions=[
 "What is my favourite color?",
 "What is my favourite season?",
@@ -225,57 +231,55 @@ let i = 0;
 let locked = false;
 
 function load(){
-document.getElementById("questionNumber").innerText="Question "+(i+1);
-document.getElementById("question").innerText=questions[i];
-document.getElementById("progressText").innerText=(i+1)+"/"+questions.length;
-document.getElementById("progressBar").style.width=(i/questions.length)*100+"%";
-document.getElementById("answer").value="";
-locked=false;
-document.getElementById("btn").disabled=false;
+    document.getElementById("questionNumber").innerText="Question "+(i+1);
+    document.getElementById("question").innerText=questions[i];
+    document.getElementById("progressText").innerText=(i+1)+"/"+questions.length;
+    document.getElementById("progressBar").style.width=(i/questions.length)*100+"%";
+    document.getElementById("answer").value="";
+    locked=false;
+    document.getElementById("btn").disabled=false;
+    document.getElementById("answer").focus();
 }
 
 async function submitAnswer(){
+    if(locked) return;
+    
+    const val=document.getElementById("answer").value.trim();
+    if(!val) return; // Don't submit empty answers
 
-if(locked) return;
-locked = true;
-document.getElementById("btn").disabled = true;
+    locked = true;
+    document.getElementById("btn").disabled = true;
 
-const val=document.getElementById("answer").value.trim();
-if(!val){
-locked=false;
-document.getElementById("btn").disabled=false;
-return;
-}
+    // SAVE TO FIREBASE
+    if(window.saveToDB) {
+        window.saveToDB({
+            question: questions[i],
+            answer: val,
+            time: new Date().toLocaleString()
+        }).catch(console.log);
+    }
 
-// FIREBASE SAVE (does NOT block flow)
-saveToDB({
-question:questions[i],
-answer:val,
-time:new Date().toISOString()
-}).catch(console.log);
+    i++;
 
-i++;
+    if(i >= questions.length){
+        finish();
+        return;
+    }
 
-if(i>=questions.length){
-finish();
-return;
-}
-
-load();
-
-locked=false;
+    load();
 }
 
 function finish(){
-document.getElementById("quiz").style.display="none";
-document.getElementById("finalSlide").style.display="block";
-document.getElementById("progressBar").style.width="100%";
+    document.getElementById("quiz").style.display="none";
+    document.getElementById("finalSlide").style.display="block";
+    document.getElementById("progressBar").style.width="100%";
 }
 
 document.getElementById("answer").addEventListener("keydown",(e)=>{
-if(e.key==="Enter") submitAnswer();
+    if(e.key==="Enter") submitAnswer();
 });
 
+// Start the quiz
 load();
 
 </script>
